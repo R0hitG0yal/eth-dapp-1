@@ -1,103 +1,97 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+import { parseEther } from "viem";
+import {
+  useAccount,
+  useBalance,
+  useConnect,
+  // useReadContract,
+  useSendTransaction,
+} from "wagmi";
+// import { abi } from "./abi";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [to, setTo] = useState("");
+  const { connectors, connect } = useConnect();
+  const { address } = useAccount();
+  const { data, isError, error, isPending, isSuccess, sendTransaction } =
+    useSendTransaction();
+  const balance = useBalance({
+    address: address as `0x${string}`,
+  });
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  //Read only functions example:
+
+  // const {
+  //   data: Data,
+  //   isLoading,
+  //   error: err,
+  // } = useReadContract({
+  //   abi,
+  //   address: "0xaddd620ea6d20f4f9c24fff3bc039e497cebedc2",
+  //   functionName: "decimals",
+  // });
+
+  function sendEth() {
+    // Ensure 'to' is a valid hex address string
+    if (!to || !to.startsWith("0x") || to.length !== 42) {
+      alert("Please enter a valid Ethereum address.");
+      return;
+    }
+    sendTransaction({
+      to: to as `0x${string}`,
+      value: parseEther("0.01"),
+    });
+    console.log("hash", data);
+  }
+
+  return (
+    <div className="m-4">
+      {connectors.map((connector) => (
+        <button
+          className="bg-indigo-700 p-2 border-white rounded-4xl w-30 mr-4 my-2 "
+          key={connector.uid ?? connector.id}
+          onClick={() => connect({ connector })}
+        >
+          {connector.name}
+        </button>
+      ))}
+      <br />
+      <input
+        type="text"
+        className="bg-indigo-200 my-2 rounded-lg w-100 h-10 p-2 text-black"
+        onChange={(e) => setTo(e.target.value)}
+        value={to}
+      />
+      <br />
+      <button
+        className="bg-indigo-700 p-2 border-white rounded-4xl w-30 mr-4 my-2 "
+        onClick={sendEth}
+      >
+        Send 0.1 eth
+      </button>
+      <br />
+      Public Key: {address}
+      <br />
+      Balance: {balance.data?.formatted}
+      <br />
+      {isPending && <div>Transaction {data} pending...</div>}
+      {isSuccess && <div>Transaction {data} confirmed!</div>}
+      {isError && (
+        <div>
+          Transaction failed!
+          <br />
+          {error instanceof Error ? error.message : String(error)}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      )}
+      <br />
+      {/* <div>
+        {isLoading && <span>Loading...</span>}
+        {err && (
+          <span>Error: {err instanceof Error ? err.message : String(err)}</span>
+        )}
+        {Data !== undefined && Data !== null && <span> {String(Data)}</span>}
+      </div> */}
     </div>
   );
 }
